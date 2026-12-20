@@ -15,19 +15,28 @@ from converge_kit import config, data, interface, reference, splits, steps, targ
 ROOT = os.environ.get("CONVERGE_DATASET", "dataset")
 
 
+def has_images(rec):
+    """True if the colour images and disparity maps of this recording were downloaded
+    (with only the base archive, the radio data, labels and frame lists are there, but no images)."""
+    return (rec.dir / rec.color_files[0]).exists() and (rec.dir / rec.disparity_files[0]).exists()
+
+
 def check_inputs(rec, tl, task, k):
     """Step inputs of step k have the interface shapes and types and the right content."""
     spec = interface.step_input_spec(task)
-    x = steps.step_inputs(rec, tl, k, set(spec))
-    assert set(x) == set(spec), (task, sorted(x))
-    for name, (typ, shape) in spec.items():
+    images = has_images(rec)
+    need = set(spec) if images else set(spec) - {"rgb", "disparity"}
+    x = steps.step_inputs(rec, tl, k, need)
+    assert set(x) == need, (task, sorted(x))
+    for name, (typ, shape) in ((n, spec[n]) for n in sorted(need)):
         assert x[name].shape == shape, (task, name, x[name].shape)
         assert x[name].dtype == interface.STATE_TYPES[typ], (task, name, x[name].dtype)
     j = tl.srs[k, 0]
     assert np.allclose(x["srs"][0, ..., 0] + 1j * x["srs"][0, ..., 1], rec.H[j])
     assert (x["srs"][tl.mask[k] == 0] == 0).all()
-    assert np.array_equal(x["rgb"], rec.color(tl.frame[k]))
-    assert x["disparity"].max() <= config.DISPARITY_INVALID
+    if images:
+        assert np.array_equal(x["rgb"], rec.color(tl.frame[k]))
+        assert x["disparity"].max() <= config.DISPARITY_INVALID
     if task == 1:
         assert x["srs_beam"][0] == rec.beam_srs[j] and (x["srs_beam"][tl.mask[k] == 0] == -1).all()
 
@@ -111,7 +120,15 @@ def main():
         a2, b2, c2, d2 = check_task2(r, cfg)
         n2, repeats, steps2, two = n2 + a2, repeats + b2, steps2 + c2, two + d2
     assert two / steps2 < 0.005, f"the beam changes inside {two / steps2:.1%} of the Task 2 steps"
-    print(f"OK: {len(recs)} recordings, {sum(r.n_frames for r in recs)} Task 1 steps (frames), {steps2} Task 2 steps "
+    task1 = set(tr1 + va1)
+    frames = sum(r.n_frames for r in recs)
+    frames1 = sum(r.n_frames for r in recs if r.session_id in task1)
+    no_images = sum(not has_images(r) for r in recs)
+    if no_images:
+        print(f"Images not found for {no_images} of {len(recs)} recordings: their image checks were skipped. "
+              f"This is expected if you downloaded only the base archive (enough for radio-only models).")
+    print(f"OK: {len(recs)} recordings, {frames} camera frames; Task 1 uses the {len(task1)} recordings of days 2 and 3: "
+          f"{frames1} steps (one per frame). {steps2} Task 2 steps "
           f"(beam updates; {repeats / steps2:.1%} get the same frame as the step before, {two} with two beams), {n2} scored Task 2 steps; "
           f"Task 2 train/val {len(tr)}/{len(va)}, Task 1 train/val {len(tr1)}/{len(va1)} recordings")
 

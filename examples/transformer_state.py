@@ -72,9 +72,9 @@ class WindowTransformer(nn.Module):
         """Training path: radio features of a whole recording [T, RADIO_DIM_NO_BEAM] -> logits [T, 6],
         each step seeing only its own window of the last K steps."""
         e = self.embed(radio)
-        pad = torch.cat([torch.zeros(self.k - 1, e.shape[1]), e])
+        pad = torch.cat([e.new_zeros(self.k - 1, e.shape[1]), e])
         win = pad.unfold(0, self.k, 1).permute(0, 2, 1)       # [T, K, D]
-        n = torch.clamp(torch.arange(1, len(e) + 1), max=self.k)
+        n = torch.clamp(torch.arange(1, len(e) + 1, device=e.device), max=self.k)
         return self.forward_window(win, n)
 
 

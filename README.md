@@ -24,7 +24,9 @@ To train on an NVIDIA GPU, use `environment.gpu.yml` instead of `environment.yml
 
 ## 2. Get the data
 
-Download the training data from the challenge website and unpack all archives next to the kit, so that the two folders sit side by side:
+Register your team on the [challenge website](https://converge-challenge.github.io). After you submit the registration form, you get the link and the password to download the training data.
+
+Unpack all archives next to the kit, so that the two folders sit side by side:
 
 ```text
 ├── starting-kit/     this repository
