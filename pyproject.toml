@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "converge-kit"
 version = "0.1.0"
-description = "CONVERGE ICASSP 2027 challenge starting kit: data loading, step definition, targets, scores, evaluation"
+description = "CONVERGE Challenge 2027 starting kit: data loading, step definition, targets, scores, evaluation"
 requires-python = ">=3.9"
 dependencies = ["numpy", "Pillow", "onnx", "onnxruntime>=1.20"]   # the organisers use 1.32 (pinned in environment*.yml);
                                                                  # 1.32 has no wheels for Intel Macs, macOS < 14 or Python < 3.11

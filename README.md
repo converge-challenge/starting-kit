@@ -1,12 +1,12 @@
-# CONVERGE 2027 starting kit
+# CONVERGE Challenge 2027 starting kit
 
-This is the starting kit for the CONVERGE Challenge (ICASSP 2027 Signal Processing Grand Challenge). It has everything you need to go from the data to a valid submission:
+This is the starting kit for the CONVERGE Challenge 2027, an ICASSP 2027 Signal Processing Grand Challenge and part of the IEEE SPS Challenge Program. It has everything you need to go from the data to a valid submission:
 
 - `converge_kit/`: data loading, the evaluation program and a model check
 - `baseline/`: baselines for both tasks, using images, radio data or both
 - `examples/`: a transformer that remembers past steps
 
-This page shows how to use the kit. The tasks, the rules and the complete submission format are described in the participant guidelines, available at https://converge-challenge.github.io.
+This page shows how to use the kit. The tasks, the rules and the complete submission format are described in the [participant guidelines](CONVERGE_Challenge_2027_Guidelines.pdf). For dates, news and registration, see the challenge website: https://converge-challenge.github.io.
 
 ## 1. Install
 
@@ -112,7 +112,7 @@ python -m converge_kit.evaluate --model my_model.onnx --task 1 --dataset-root ..
 
 **Some steps in Task 1 have no SRS.** This happens in a few steps at the start and the end of a recording, where `srs_mask` is all zeros. If your model averages over the SRS, make sure that it does not divide by zero. A NaN that gets into the state can spoil the rest of the recording.
 
-**The Task 1 model outputs a probability.** The output `blocked` must be the decision itself, 0 or 1. The threshold is therefore part of your model. Choose it with care, because blocked steps are in the minority.
+**The Task 1 model outputs a probability.** The output `blocked` must be the decision itself, 0 or 1. The threshold is therefore part of your model.
 
 **The Task 2 model is rejected because of `srs_beam`.** The serving beam is what Task 2 asks you to predict, so this input exists only in Task 1.
 
