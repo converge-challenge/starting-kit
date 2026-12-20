@@ -1,0 +1,17 @@
+# Training on an NVIDIA GPU (PyPI torch wheels include CUDA). Create with:
+#   conda env create -f environment.gpu.yml && conda activate converge2027 && pip install -e .
+name: converge2027
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - numpy
+      - pillow
+      - tqdm
+      - torch>=2.5
+      - torchvision
+      - onnx
+      - onnxscript
+      - onnxruntime==1.32.*         # the version the organisers use
