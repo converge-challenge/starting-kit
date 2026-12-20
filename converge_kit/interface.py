@@ -6,6 +6,8 @@ the SRS come every 40 ms and the gNB changes the receive beam at most every seco
 Step inputs. A model declares only the ones it uses; the evaluation loads nothing else.
 This is how image-only, radio-only and image + radio models are told apart.
 K = number of SRS slots: 3 in Task 1 (2 or 3 SRS arrive per frame), 2 in Task 2 (always 2).
+In Task 1, a few steps at the start and the end of a recording have fewer SRS or none. With none,
+srs_mask is all zeros: a model that averages over the SRS must not divide by its sum.
 
     rgb        uint8   [768, 1024, 3]     colour frame (RGB): Task 1 frame t; Task 2 the newest frame at or before t
     disparity  float32 [768, 1024]        disparity of the same frame, raw 12-bit codes (code/16 = px, 4095 = none)
