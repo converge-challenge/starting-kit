@@ -61,10 +61,15 @@ def check_task1(rec, cfg):
 
 def check_task2(rec, cfg):
     tl = steps.timeline(rec, 2)
-    # SRS exactly every 40 ms, none missing: 2 SRS per step = one beam update every 80 ms
+    # SRS exactly every 40 ms = 4 radio frames, none missing: 2 SRS per step = one beam update every 80 ms
     assert np.allclose(np.diff(rec.t_srs) * 1e3, config.SRS_PERIOD_MS, atol=0.5), "SRS period not 40 ms"
-    assert tl.n == rec.n_srs // 2 and (tl.mask == 1).all()
-    assert (tl.srs.ravel() == np.arange(2 * tl.n)).all(), "steps are not consecutive SRS pairs"
+    assert (np.diff(rec.sfn) % 1024 == config.SFN_PER_SRS).all(), "sfn does not advance by 4 per SRS"
+    a = steps.first_beam_srs(rec.sfn)
+    assert a in (0, 1) and tl.n == (rec.n_srs - a) // 2 and (tl.mask == 1).all()
+    assert (tl.srs.ravel() == a + np.arange(2 * tl.n)).all(), "steps are not consecutive SRS pairs"
+    # each step starts at a beam update of the gNB: an SRS with an odd sfn // 4
+    assert (rec.sfn[tl.srs[:, 0]] // config.SFN_PER_SRS % 2 == 1).all(), "steps do not follow the beam updates"
+    two_beams = int((rec.beam_srs[tl.srs[:, 0]] != rec.beam_srs[tl.srs[:, 1]]).sum())
     assert np.allclose(np.diff(tl.t) * 1e3, config.STEP_MS[2], atol=0.5)
     assert (tl.t == rec.t_srs[tl.srs[:, -1]]).all()
     # the frame of each step: captured at or before t, and the next frame is after t
@@ -85,7 +90,7 @@ def check_task2(rec, cfg):
     assert (y2[w:tl.n - k] == np.array([config.BEAM_POS[b] for b in rec.beam_srs[s]])).all()
     f2, s2 = reference.task2_current_previous(rec)
     assert (f2 == cur).all()
-    return int((y2 >= 0).sum()), int((f[1:] == f[:-1]).sum()), tl.n
+    return int((y2 >= 0).sum()), int((f[1:] == f[:-1]).sum()), tl.n, two_beams
 
 
 def main():
@@ -100,13 +105,14 @@ def main():
     tr1, va1 = splits.train_val_ids(rows, 1)
     assert all(r["day"] != "1" for r in rows if r["session_id"] in tr1 + va1)
     recs = data.load_recordings(a.dataset_root, [r["session_id"] for r in rows][: a.max_recordings])
-    n2 = repeats = steps2 = 0
+    n2 = repeats = steps2 = two = 0
     for r in recs:
         check_task1(r, cfg)
-        a2, b2, c2 = check_task2(r, cfg)
-        n2, repeats, steps2 = n2 + a2, repeats + b2, steps2 + c2
+        a2, b2, c2, d2 = check_task2(r, cfg)
+        n2, repeats, steps2, two = n2 + a2, repeats + b2, steps2 + c2, two + d2
+    assert two / steps2 < 0.005, f"the beam changes inside {two / steps2:.1%} of the Task 2 steps"
     print(f"OK: {len(recs)} recordings, {sum(r.n_frames for r in recs)} Task 1 steps (frames), {steps2} Task 2 steps "
-          f"(beam updates; {repeats / steps2:.1%} get the same frame as the step before), {n2} scored Task 2 steps; "
+          f"(beam updates; {repeats / steps2:.1%} get the same frame as the step before, {two} with two beams), {n2} scored Task 2 steps; "
           f"Task 2 train/val {len(tr)}/{len(va)}, Task 1 train/val {len(tr1)}/{len(va1)} recordings")
 
 

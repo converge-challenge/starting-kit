@@ -144,10 +144,10 @@ def test_probe(root, tmp):
         rec = data.Recording(root, r["session_id"], r)
         tl = steps.timeline(rec, 2)
         p = evaluate.run_recording(sess, info, rec, 2, [])
-        assert len(p) == tl.n == rec.n_srs // 2
+        assert len(p) == tl.n
         assert np.array_equal(p[:, 0], np.arange(1, tl.n + 1)), "state not carried over or not reset"
-        want = np.round(rec.H[2 * np.arange(tl.n) + 1, 0, 500].real.astype(np.float32) * np.float32(1e6))
-        assert np.abs(p[:, 1] - want).max() <= 1, "Task 2 step k must get SRS 2k and 2k+1"
+        want = np.round(rec.H[steps.first_beam_srs(rec.sfn) + 2 * np.arange(tl.n) + 1, 0, 500].real.astype(np.float32) * np.float32(1e6))
+        assert np.abs(p[:, 1] - want).max() <= 1, "Task 2 steps must get the SRS two by two, from the first beam update on"
         # the frame: run the probe state by hand for a few steps and compare the image mean
         state = evaluate.zero_state(info)
         for k in range(3):

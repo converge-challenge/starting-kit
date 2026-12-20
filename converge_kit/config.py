@@ -15,6 +15,7 @@ N_RX = 2                               # gNB receive ports in the SRS tensor = t
 N_SUBCARRIERS = 1024                   # FFT size; only VALID_BINS carry signal, the rest are zero
 VALID_BINS = slice(116, 884)           # 768 occupied subcarriers
 SRS_PERIOD_MS = 40.0                   # one SRS exactly every 40 ms, none missing in the data
+SFN_PER_SRS = 4                        # the same in radio frames of 10 ms (`sfn` in srs.npz, 0-1023)
 MAX_SRS_PER_STEP = 3                   # Task 1: SRS every 40 ms, frame every 83.3 ms: 2 SRS per step (91.7 %) or 3
 SRS_PER_BEAM_STEP = 2                  # Task 2: the gNB changes the receive beam at most every second SRS (80 ms),
                                        # so one Task 2 step = one beam update = 2 SRS

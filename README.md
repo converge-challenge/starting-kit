@@ -68,9 +68,9 @@ With the default settings, the baselines reach these validation scores (mean ± 
 | Model | Task 1: macro F1 | Task 2: top-2 accuracy |
 |---|---|---|
 | Reference, no learning | 0.404 | 0.453 |
-| Baseline, image | 0.565 ± 0.035 | 0.790 ± 0.049 |
-| Baseline, radio | 0.774 ± 0.005 | 0.599 ± 0.013 |
-| Baseline, image and radio | 0.745 ± 0.014 | 0.831 ± 0.032 |
+| Baseline, image | 0.565 ± 0.035 | 0.755 ± 0.021 |
+| Baseline, radio | 0.774 ± 0.005 | 0.613 ± 0.016 |
+| Baseline, image and radio | 0.745 ± 0.014 | 0.830 ± 0.037 |
 
 The [baseline README](baseline/README.md) describes the network and its options. It also lists how long common image backbones take per step, which helps you to choose one that is fast enough.
 

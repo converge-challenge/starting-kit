@@ -32,6 +32,7 @@ class Recording:
     t_frame : float64 [F]   capture time of each camera frame (UTC seconds)
     t_srs   : float64 [S]   gNB time stamp of each SRS
     beam_srs: int64 [S]     receive beam ID used for each SRS
+    sfn     : int64 [S]     system frame number of each SRS (0-1023, 10 ms each)
     states  : str [F] or None   blockage label of each frame (None if the labels are not given)
     """
 
@@ -55,6 +56,7 @@ class Recording:
         z = np.load(self.dir / "radio/srs.npz")
         self.t_srs = z["t"].astype(np.float64)
         self.beam_srs = z["beam_id"].astype(np.int64)
+        self.sfn = z["sfn"].astype(np.int64)
         self._H = z["H"] if load_channels else None
         if np.any(np.diff(self.t_srs) <= 0):
             raise ValueError(f"{session_id}: SRS times not increasing")

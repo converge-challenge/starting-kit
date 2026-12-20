@@ -4,11 +4,14 @@ Task 1: one step = one camera frame (every 83.3 ms). Step t is at the capture ti
   gives frame t and the SRS that arrived after frame t-1 and at or before frame t (gNB time <= capture
   time): 2 or 3 of them, at most MAX_SRS_PER_STEP, oldest first, padded with zeros.
 
-Task 2: one step = one beam update (every 80 ms). The SRS come exactly every 40 ms and the gNB changes
-  the receive beam at most every second SRS, so the beam is a sequence with one value per 80 ms.
-  Step k gives SRS 2k and 2k+1 of the recording (always both) and the newest camera frame captured at
-  or before the time of SRS 2k+1, which is the step time t. Frames come every 83.3 ms, so about 4 % of
-  the steps get the same frame as the step before. A last SRS without a partner is not used.
+Task 2: one step = one beam update (every 80 ms). The SRS come exactly every 40 ms and the gNB updates
+  the receive beam at every second SRS. The steps follow these update times: each step holds the two SRS
+  between one update and the next (always both), so they have the same beam. In 0.2 % of the steps the beam
+  still changes in between; the newer SRS counts. The gNB updates the beam at the SRS with an odd sfn // 4
+  (first_beam_srs). About half of the recordings start between two updates: their first SRS is not used,
+  and neither is a last SRS without a partner.
+  The step time t is the time of the newer SRS; the step gets the newest camera frame captured at or
+  before t. Frames come every 83.3 ms, so about 4 % of the steps get the same frame as the step before.
 
 Anything older the model must keep in its own state (see interface.py).
 """
@@ -16,7 +19,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .config import MAX_SRS_PER_STEP, N_RX, N_SUBCARRIERS, SRS_PER_BEAM_STEP
+from .config import MAX_SRS_PER_STEP, N_RX, N_SUBCARRIERS, SFN_PER_SRS, SRS_PER_BEAM_STEP
 
 
 class Timeline(NamedTuple):
@@ -57,9 +60,15 @@ def frame_timeline(t_srs, t_frame):
     return Timeline(np.asarray(t_frame, np.float64), idx, mask, np.arange(len(t_frame), dtype=np.int64))
 
 
-def beam_timeline(t_srs, t_frame):
-    n = len(t_srs) // SRS_PER_BEAM_STEP
-    idx = np.arange(n * SRS_PER_BEAM_STEP, dtype=np.int64).reshape(n, SRS_PER_BEAM_STEP)
+def first_beam_srs(sfn):
+    """Task 2: index of the first SRS of step 0, the first one at which the gNB updates the beam (0 or 1)."""
+    return 0 if sfn[0] // SFN_PER_SRS % SRS_PER_BEAM_STEP == 1 else 1
+
+
+def beam_timeline(t_srs, sfn, t_frame):
+    first = first_beam_srs(sfn)
+    n = (len(t_srs) - first) // SRS_PER_BEAM_STEP
+    idx = first + np.arange(n * SRS_PER_BEAM_STEP, dtype=np.int64).reshape(n, SRS_PER_BEAM_STEP)
     t = np.asarray(t_srs, np.float64)[idx[:, -1]]
     frame = np.searchsorted(t_frame, t, side="right") - 1
     return Timeline(t, idx, np.ones(idx.shape, np.float32), frame.astype(np.int64))
@@ -69,7 +78,8 @@ def timeline(rec, task):
     """Steps of a recording for Task 1 (camera frames) or Task 2 (beam updates); cached on the recording."""
     cache = rec.__dict__.setdefault("_timelines", {})
     if task not in cache:
-        cache[task] = (frame_timeline if task == 1 else beam_timeline)(rec.t_srs, rec.t_frame)
+        cache[task] = (frame_timeline(rec.t_srs, rec.t_frame) if task == 1 else
+                       beam_timeline(rec.t_srs, rec.sfn, rec.t_frame))
     return cache[task]
 
 
