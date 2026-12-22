@@ -45,10 +45,10 @@ The scores in the [main README](../README.md#4-train-a-baseline) are averages ov
 
 ## How long image backbones take
 
-The table gives the time per step for one frame at different image sizes. It was measured on an Intel Core Ultra 7 265K with 8 threads; the evaluation machine may differ. As a reminder, the score is reduced above 80 ms, and a model above 200 ms is not ranked.
+The table gives the approximate time per step for one frame at different image sizes, measured on the CPU used for the official timing (AMD EPYC 7742, 8 threads). Other CPUs can differ, especially for ConvNeXt. As a reminder, the score is reduced above 80 ms, and a model above 200 ms is not ranked.
 
 | Backbone | 96×128 | 192×256 | 384×512 | 768×1024 |
 |---|---|---|---|---|
-| ResNet18 | 4 ms | 9 ms | 24 ms | 90 ms |
-| ResNet50 | 7 ms | 17 ms | 53 ms | 208 ms |
-| ConvNeXt-Tiny | 10 ms | 27 ms | 88 ms | 353 ms |
+| ResNet18 | 5 ms | 9 ms | 25 ms | 88 ms |
+| ResNet50 | 8 ms | 17 ms | 55 ms | 210 ms |
+| ConvNeXt-Tiny | 14 ms | 36 ms | 121 ms | 427 ms |

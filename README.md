@@ -118,7 +118,7 @@ python -m converge_kit.evaluate --model my_model.onnx --task 1 --dataset-root ..
 
 **The Task 2 model is rejected because of `srs_beam`.** The serving beam is what Task 2 asks you to predict, so this input exists only in Task 1.
 
-**The model is too slow.** Above 80 ms per step, the score is reduced; above 200 ms, the model is not ranked. If you want to use several frames, store their features in the state. Processing all of them again at every step takes much longer.
+**The model is too slow.** Above 80 ms per step, the score is reduced; above 200 ms, the model is not ranked. The organizers measure this time on an AMD EPYC 7742 CPU with 8 threads. If you want to use several frames, store their features in the state. Processing all of them again at every step takes much longer.
 
 **ONNX Runtime 1.32 does not install.** The organizers run all models with this version. It needs Python 3.11 or newer, and it is available for Windows, Linux (glibc 2.28 or newer) and Apple-silicon Macs (macOS 14 or newer), but not for Intel Macs. On other machines, remove `==1.32.*` from the environment file and work with the newest version that installs. Before you submit, run `check_model` once with version 1.32, for example in Docker or Google Colab.
 
